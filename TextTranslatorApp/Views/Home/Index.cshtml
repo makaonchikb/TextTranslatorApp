@@ -1,0 +1,765 @@
+﻿@model TextTranslatorApp.Models.TranslationPageModel
+
+@{
+    ViewData["Title"] = "Переводчик текста";
+}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .translator-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        padding: 40px;
+        margin-top: 40px;
+        margin-bottom: 40px;
+    }
+
+    .translator-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #4a4a8a;
+        margin-bottom: 30px;
+    }
+
+    .lang-select {
+        border: 2px solid #e0e0f0;
+        border-radius: 12px;
+        padding: 10px 16px;
+        font-size: 1rem;
+        color: #4a4a8a;
+        background-color: #f8f8ff;
+        transition: border-color 0.3s;
+        width: 100%;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234a4a8a' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 36px;
+        cursor: pointer;
+    }
+
+        .lang-select:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.2);
+        }
+
+    .swap-btn {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        border-radius: 50%;
+        width: 44px;
+        height: 44px;
+        color: white;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: transform 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+        .swap-btn:hover {
+            transform: rotate(180deg);
+        }
+
+    .text-area {
+        border: 2px solid #e0e0f0;
+        border-radius: 16px;
+        padding: 16px;
+        font-size: 1rem;
+        resize: none;
+        width: 100%;
+        transition: border-color 0.3s;
+        background-color: #f8f8ff;
+        min-height: 180px;
+    }
+
+        .text-area:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.2);
+        }
+
+    .text-area-result {
+        background-color: #f0f0ff;
+        color: #333;
+        border-color: #d0d0f0;
+    }
+
+    .translate-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 14px 48px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: white;
+        cursor: pointer;
+        transition: opacity 0.3s, transform 0.2s;
+        width: 100%;
+    }
+
+        .translate-btn:hover:not(:disabled) {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .translate-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+    .char-counter {
+        font-size: 0.8rem;
+        color: #999;
+        text-align: right;
+        margin-top: 4px;
+    }
+
+    .area-label {
+        font-weight: 600;
+        color: #4a4a8a;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+    }
+
+    .copy-btn {
+        background: transparent;
+        border: 2px solid #667eea;
+        border-radius: 8px;
+        padding: 4px 14px;
+        font-size: 0.85rem;
+        color: #667eea;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .copy-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .copy-btn.copied {
+            background: #28a745;
+            border-color: #28a745;
+            color: white;
+        }
+
+    .auto-toggle {
+        position: relative;
+        display: inline-block;
+        width: 46px;
+        height: 24px;
+        cursor: pointer;
+        margin: 0;
+    }
+
+        .auto-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .toggle-slider {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #ccc;
+        border-radius: 24px;
+        transition: 0.3s;
+    }
+
+        .toggle-slider:before {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+    .auto-toggle input:checked + .toggle-slider {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+        .auto-toggle input:checked + .toggle-slider:before {
+            transform: translateX(22px);
+        }
+
+    .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .history-item {
+        background: #f8f8ff;
+        border: 1px solid #e0e0f0;
+        border-radius: 12px;
+        padding: 14px 18px;
+    }
+
+    .history-langs {
+        font-size: 0.8rem;
+        color: #999;
+        margin-bottom: 6px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .history-time {
+        font-size: 0.8rem;
+        color: #bbb;
+    }
+
+    .history-texts {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .history-source {
+        flex: 1;
+        color: #555;
+        font-size: 0.95rem;
+    }
+
+    .history-arrow {
+        color: #667eea;
+        font-weight: bold;
+        padding-top: 2px;
+    }
+
+    .history-translated {
+        flex: 1;
+        color: #4a4a8a;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .divider {
+        width: 1px;
+        height: 20px;
+        background: #e0e0f0;
+        margin: 0 8px;
+    }
+
+    .theme-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: transparent;
+        border: 2px solid #e0e0f0;
+        border-radius: 20px;
+        padding: 5px 14px;
+        font-size: 0.85rem;
+        color: #4a4a8a;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .theme-btn:hover, .theme-btn.active {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+    .theme-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+
+    /* Тёмная тема */
+    body.theme-dark {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    }
+
+        body.theme-dark .translator-card {
+            background: #2d2d4e;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        body.theme-dark .translator-title {
+            color: #a0a0ff;
+        }
+
+        body.theme-dark .lang-select {
+            background: #1a1a2e;
+            border-color: #444477;
+            color: #ccccff;
+        }
+
+        body.theme-dark .text-area {
+            background: #1a1a2e;
+            border-color: #444477;
+            color: #ccccff;
+        }
+
+        body.theme-dark .text-area-result {
+            background: #16213e;
+            color: #a0a0ff;
+            border-color: #333366;
+        }
+
+        body.theme-dark .area-label {
+            color: #a0a0ff;
+        }
+
+        body.theme-dark .char-counter {
+            color: #666699;
+        }
+
+        body.theme-dark .history-item {
+            background: #1a1a2e;
+            border-color: #444477;
+        }
+
+        body.theme-dark .history-source {
+            color: #aaaacc;
+        }
+
+        body.theme-dark .history-translated {
+            color: #a0a0ff;
+        }
+
+        body.theme-dark .history-langs {
+            color: #666699;
+        }
+
+        body.theme-dark span[style*="color: #4a4a8a"] {
+            color: #a0a0ff !important;
+        }
+
+        body.theme-dark .theme-btn {
+            border-color: #444477;
+            color: #a0a0ff;
+        }
+
+            body.theme-dark .theme-btn:hover,
+            body.theme-dark .theme-btn.active {
+                border-color: #667eea;
+                background: #1a1a2e;
+            }
+
+        body.theme-dark .divider {
+            background: #444477;
+        }
+
+        body.theme-dark .copy-btn {
+            border-color: #667eea;
+            color: #a0a0ff;
+        }
+
+    /* Светлая тема */
+    body.theme-light {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+        body.theme-light .translator-card {
+            background: #ffffff;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+        }
+
+        body.theme-light .translator-title {
+            color: #2c3e50;
+        }
+
+        body.theme-light .lang-select {
+            background: #f8fafc;
+            border-color: #d0dae8;
+            color: #2c3e50;
+        }
+
+        body.theme-light .text-area {
+            background: #f8fafc;
+            border-color: #d0dae8;
+            color: #2c3e50;
+        }
+
+        body.theme-light .text-area-result {
+            background: #eef2f7;
+            color: #2c3e50;
+            border-color: #c8d6e5;
+        }
+
+        body.theme-light .area-label {
+            color: #2c3e50;
+        }
+
+        body.theme-light span[style*="color: #4a4a8a"] {
+            color: #2c3e50 !important;
+        }
+
+        body.theme-light .history-item {
+            background: #f8fafc;
+            border-color: #d0dae8;
+        }
+
+        body.theme-light .swap-btn {
+            background: linear-gradient(135deg, #4a90d9, #357abd);
+        }
+
+        body.theme-light .translate-btn {
+            background: linear-gradient(135deg, #4a90d9, #357abd);
+        }
+
+        body.theme-light .theme-btn {
+            color: #2c3e50;
+            border-color: #d0dae8;
+        }
+</style>
+
+<div class="container">
+    <div class="translator-card">
+
+        <div class="translator-title">🌐 Переводчик текста</div>
+
+        <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+            <label class="auto-toggle">
+                <input type="checkbox" id="autoTranslateToggle" onchange="toggleAuto(this)">
+                <span class="toggle-slider"></span>
+            </label>
+            <span style="color: #4a4a8a; font-weight: 600; font-size: 0.95rem;">⚡ Автоперевод</span>
+            <span id="autoStatus" style="font-size: 0.8rem; color: #999;">(выключен)</span>
+
+            <div class="divider"></div>
+
+            <label class="auto-toggle">
+                <input type="checkbox" id="autoDetect" onchange="toggleAutoDetect(this)">
+                <span class="toggle-slider"></span>
+            </label>
+            <span style="color: #4a4a8a; font-weight: 600; font-size: 0.95rem;">🔍 Автоопределение языка</span>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 mb-4 flex-wrap">
+            <span style="color: #4a4a8a; font-weight: 600; font-size: 0.95rem;">🎨 Тема:</span>
+            <button type="button" class="theme-btn" onclick="setTheme('purple')" id="theme-purple">
+                <span class="theme-dot" style="background: linear-gradient(135deg, #667eea, #764ba2);"></span> Фиолетовая
+            </button>
+            <button type="button" class="theme-btn" onclick="setTheme('light')" id="theme-light">
+                <span class="theme-dot" style="background: linear-gradient(135deg, #f5f7fa, #c3cfe2);"></span> Светлая
+            </button>
+            <button type="button" class="theme-btn" onclick="setTheme('dark')" id="theme-dark">
+                <span class="theme-dot" style="background: linear-gradient(135deg, #2d2d4e, #1a1a2e);"></span> Тёмная
+            </button>
+        </div>
+
+        <div id="translateForm">
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="flex-grow-1">
+                    <select name="Translation.SourceLang" class="lang-select" id="sourceLangSelect">
+                        <option value="en">🇬🇧 Английский</option>
+                        <option value="ru">🇷🇺 Русский</option>
+                        <option value="de">🇩🇪 Немецкий</option>
+                        <option value="fr">🇫🇷 Французский</option>
+                        <option value="es">🇪🇸 Испанский</option>
+                    </select>
+                </div>
+                <button type="button" class="swap-btn" onclick="swapLanguages()">⇄</button>
+                <div class="flex-grow-1">
+                    <select name="Translation.TargetLang" class="lang-select" id="targetLangSelect">
+                        <option value="ru">🇷🇺 Русский</option>
+                        <option value="en">🇬🇧 Английский</option>
+                        <option value="de">🇩🇪 Немецкий</option>
+                        <option value="fr">🇫🇷 Французский</option>
+                        <option value="es">🇪🇸 Испанский</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6 mb-3 mb-md-0">
+                    <div class="area-label">Исходный текст</div>
+                    <textarea name="Translation.SourceText" id="sourceText" class="text-area"
+                              placeholder="Введите текст для перевода..."
+                              oninput="updateCounter(this, 'srcCounter')"></textarea>
+                    <div class="char-counter"><span id="srcCounter">0</span> символов</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="area-label mb-0">Перевод</div>
+                        <button type="button" class="copy-btn" onclick="copyTranslation()" id="copyBtn">
+                            📋 Копировать
+                        </button>
+                    </div>
+                    <textarea class="text-area text-area-result"
+                              readonly placeholder="Здесь появится перевод..." id="translatedText"></textarea>
+                </div>
+            </div>
+
+            <div id="errorAlert" class="alert alert-danger rounded-3 mb-3" style="display:none;"></div>
+
+            <button type="button" class="translate-btn" id="translateBtn" onclick="translateText()">Перевести →</button>
+
+        </div>
+
+        <div id="historySection" class="mt-4">
+            @if (Model.History.Any())
+            {
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div style="font-weight: 700; color: #4a4a8a; font-size: 1.1rem;">🕓 История переводов</div>
+                    <button type="button" class="copy-btn" style="border-color: #dc3545; color: #dc3545;"
+                            onclick="clearHistory()">
+                        🗑 Очистить
+                    </button>
+                </div>
+                <div class="history-list" id="historyList">
+                    @foreach (var item in Model.History)
+                    {
+                        <div class="history-item">
+                            <div class="history-langs">
+                                @item.SourceLang.ToUpper() → @item.TargetLang.ToUpper()
+                                <span class="history-time">@item.CreatedAt.ToString("HH:mm")</span>
+                            </div>
+                            <div class="history-texts">
+                                <div class="history-source">@item.SourceText</div>
+                                <div class="history-arrow">→</div>
+                                <div class="history-translated">@item.TranslatedText</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let autoTimer = null;
+    let isAuto = false;
+
+    function setTheme(theme) {
+        document.body.classList.remove('theme-dark', 'theme-light');
+        if (theme !== 'purple') document.body.classList.add('theme-' + theme);
+        document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById('theme-' + theme).classList.add('active');
+        localStorage.setItem('selectedTheme', theme);
+    }
+
+    function toggleAuto(checkbox) {
+        isAuto = checkbox.checked;
+        const status = document.getElementById('autoStatus');
+        status.textContent = isAuto ? '(включён)' : '(выключен)';
+        status.style.color = isAuto ? '#667eea' : '#999';
+    }
+
+    function toggleAutoDetect(checkbox) {
+        const select = document.getElementById('sourceLangSelect');
+        if (checkbox.checked) {
+            select.dataset.prev = select.value;
+            select.disabled = true;
+            select.style.opacity = '0.5';
+        } else {
+            select.disabled = false;
+            select.style.opacity = '1';
+            if (select.dataset.prev) select.value = select.dataset.prev;
+        }
+        autoTranslate();
+    }
+
+    function updateCounter(textarea, counterId) {
+        document.getElementById(counterId).textContent = textarea.value.length;
+    }
+
+    function swapLanguages() {
+        const src = document.getElementById('sourceLangSelect');
+        const tgt = document.getElementById('targetLangSelect');
+        if (document.getElementById('autoDetect').checked) return;
+        const tmp = src.value;
+        src.value = tgt.value;
+        tgt.value = tmp;
+    }
+
+    function copyTranslation() {
+        const text = document.getElementById('translatedText').value;
+        if (!text) return;
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.getElementById('copyBtn');
+            btn.textContent = '✅ Скопировано!';
+            btn.classList.add('copied');
+            setTimeout(() => {
+                btn.textContent = '📋 Копировать';
+                btn.classList.remove('copied');
+            }, 2000);
+        });
+    }
+
+    function showError(msg) {
+        const el = document.getElementById('errorAlert');
+        el.textContent = '⚠️ ' + msg;
+        el.style.display = 'block';
+        setTimeout(() => { el.style.display = 'none'; }, 4000);
+    }
+
+    function hideError() {
+        document.getElementById('errorAlert').style.display = 'none';
+    }
+
+    function addHistoryItem(sourceLang, targetLang, sourceText, translatedText) {
+        const section = document.getElementById('historySection');
+        const now = new Date();
+        const time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+
+        // Создаём заголовок истории, если его ещё нет
+        if (!document.getElementById('historyList')) {
+            section.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div style="font-weight: 700; color: #4a4a8a; font-size: 1.1rem;">🕓 История переводов</div>
+                    <button type="button" class="copy-btn" style="border-color: #dc3545; color: #dc3545;"
+                            onclick="clearHistory()">
+                        🗑 Очистить
+                    </button>
+                </div>
+                <div class="history-list" id="historyList"></div>`;
+        }
+
+        const item = document.createElement('div');
+        item.className = 'history-item';
+        item.innerHTML = `
+            <div class="history-langs">
+                ${sourceLang.toUpperCase()} → ${targetLang.toUpperCase()}
+                <span class="history-time">${time}</span>
+            </div>
+            <div class="history-texts">
+                <div class="history-source">${escapeHtml(sourceText)}</div>
+                <div class="history-arrow">→</div>
+                <div class="history-translated">${escapeHtml(translatedText)}</div>
+            </div>`;
+
+        const list = document.getElementById('historyList');
+        list.insertBefore(item, list.firstChild);
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    async function clearHistory() {
+        try {
+            await fetch('/Home/ClearHistory', {
+                method: 'POST',
+                headers: { 'RequestVerificationToken': getAntiForgeryToken() }
+            });
+        } catch (e) { /* игнорируем */ }
+        document.getElementById('historySection').innerHTML = '';
+    }
+
+    function getAntiForgeryToken() {
+        const el = document.querySelector('input[name="__RequestVerificationToken"]');
+        return el ? el.value : '';
+    }
+
+    async function translateText() {
+        const text = document.getElementById('sourceText').value;
+        if (!text.trim()) return;
+
+        hideError();
+
+        const autoDetectOn = document.getElementById('autoDetect').checked;
+        const sourceLang = autoDetectOn
+            ? 'autodetect'
+            : document.getElementById('sourceLangSelect').value;
+        const targetLang = document.getElementById('targetLangSelect').value;
+
+        const btn = document.getElementById('translateBtn');
+        btn.textContent = '⏳ Переводим...';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch('/Home/TranslateAjax', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sourceText: text, sourceLang, targetLang })
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                document.getElementById('translatedText').value = data.translatedText;
+                addHistoryItem(
+                    autoDetectOn ? (data.detectedLang || sourceLang) : sourceLang,
+                    targetLang,
+                    text,
+                    data.translatedText
+                );
+            } else {
+                showError(data.error || 'Ошибка перевода');
+            }
+        } catch {
+            showError('Ошибка соединения');
+        } finally {
+            btn.textContent = 'Перевести →';
+            btn.disabled = false;
+        }
+    }
+
+    function autoTranslate() {
+        if (!isAuto) return;
+
+        const text = document.getElementById('sourceText').value;
+        if (!text.trim()) {
+            document.getElementById('translatedText').value = '';
+            return;
+        }
+
+        const autoDetectOn = document.getElementById('autoDetect').checked;
+        const sourceLang = autoDetectOn
+            ? 'autodetect'
+            : document.getElementById('sourceLangSelect').value;
+        const targetLang = document.getElementById('targetLangSelect').value;
+
+        document.getElementById('translatedText').value = '⏳ Перевод...';
+
+        clearTimeout(autoTimer);
+        autoTimer = setTimeout(async () => {
+            try {
+                const response = await fetch('/Home/TranslateAjax', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sourceText: text, sourceLang, targetLang })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('translatedText').value = data.translatedText;
+                } else {
+                    document.getElementById('translatedText').value = '';
+                }
+            } catch {
+                document.getElementById('translatedText').value = 'Ошибка соединения';
+            }
+        }, 400);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const saved = localStorage.getItem('selectedTheme') || 'purple';
+        setTheme(saved);
+
+        const srcArea = document.getElementById('sourceText');
+        if (srcArea) {
+            updateCounter(srcArea, 'srcCounter');
+            srcArea.addEventListener('input', () => {
+                updateCounter(srcArea, 'srcCounter');
+                autoTranslate();
+            });
+        }
+
+        document.getElementById('sourceLangSelect').addEventListener('change', autoTranslate);
+        document.getElementById('targetLangSelect').addEventListener('change', autoTranslate);
+    });
+</script>

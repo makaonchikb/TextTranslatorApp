@@ -1,0 +1,45 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Переводчик текста</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body style="display: flex; flex-direction: column; min-height: 100vh;">
+
+    <header style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 16px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.2);">
+        <div class="container d-flex align-items-center justify-content-between">
+            <div style="color: white; font-size: 1.4rem; font-weight: 700; letter-spacing: 1px;">
+                🌐 TextTranslator
+            </div>
+            <div style="color: rgba(255,255,255,0.8); font-size: 0.9rem;">
+                Быстрый и удобный перевод текста
+            </div>
+        </div>
+    </header>
+
+    <main style="flex: 1 0 auto;">
+        @RenderBody()
+    </main>
+
+    <footer style="background: #2d2d4e; color: rgba(255,255,255,0.6); padding: 24px 0; flex-shrink: 0;">
+        <div class="container text-center">
+            <div style="font-size: 1rem; margin-bottom: 6px; color: white;">
+                🌐 TextTranslator
+            </div>
+            <div style="font-size: 0.85rem;">
+                Курсовой проект &mdash; Веб-приложение «Переводчик текста» на основе ASP.NET Core
+            </div>
+            <div style="font-size: 0.8rem; margin-top: 6px;">
+                Переводы предоставлены сервисом MyMemory API
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
